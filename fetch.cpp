@@ -1,3 +1,4 @@
+#include <cstddef>
 #include <string>
 #include <string_view>
 #include "platforms/shared.cpp"
@@ -23,27 +24,28 @@ using namespace std;
 #endif
 
 struct LogoRule {
-    initializer_list<string_view> distros;
-    string_view logo;
+    const string_view distros[4];
+    const size_t count;
+    const string_view logo;
 };
 
 // customize the return values. see definitions in ascii/*.hpp
-string_view logo_for_distro() {
+const string_view logo_for_distro() {
 #ifdef IS_NON_ANDROID_LINUX
     static const LogoRule LOGO_RULES[] = {
-        {{"Arch"}, archlogo_fullblock},
-        {{"Debian", "Ubuntu", "Mint", "Pop"}, debianlogo_swirl},
+        {{"Arch"}, 1, archlogo_fullblock},
+        {{"Debian", "Ubuntu", "Mint", "Pop"}, 4, debianlogo_swirl},
         // {{"Fedora", "Red Hat", "CentOS", "Rocky", "Alma"}, redhat_logo},
         // {{"SUSE"}, suse_logo},
         // {{"Gentoo"}, gentoo_logo},
     };
-    const string family = distro_family();
-    const string name = distro();
+    const auto& family = distro_family();
+    const auto& name = distro();
 
-    for (const LogoRule& rule : LOGO_RULES) {
-        for (string_view pattern : rule.distros) {
-            if (family.find(pattern) != string::npos ||
-                name.find(pattern) != string::npos) {
+    for (const auto& rule : LOGO_RULES) {
+        for (size_t i=0;i<rule.count;++i) {
+            const auto& pattern=rule.distros[i];
+            if (family.find(pattern) != string::npos || name.find(pattern) != string::npos) {
                 return rule.logo;
             }
         }
@@ -56,12 +58,11 @@ string_view logo_for_distro() {
 #ifdef __ANDROID__
     return androidlogo_dot;
 #endif
-
     return "";
 }
 
 
-string cpu() {
+const string cpu() {
     #ifdef __ANDROID__
         return android_cpu();
     #endif
@@ -83,8 +84,8 @@ string cpu() {
 
 int main() {
     #ifdef __ANDROID__
-        std::ios_base::sync_with_stdio(false);
-        std::cin.tie(nullptr);
+        ios_base::sync_with_stdio(false);
+        cin.tie(nullptr);
 
         // print on android doesn't work with -march=native
         cout << logo_for_distro() << "\n"

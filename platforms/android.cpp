@@ -1,3 +1,6 @@
+#pragma once
+
+#include <charconv>
 #include <string>
 #include <sys/system_properties.h>
 #include <android/api-level.h>
@@ -53,17 +56,25 @@ string android_codename() {
     return length > 0 ? string(value, length) : "";
 }
 
-string distro_family() {
+const string distro_family() {
     return "Android";
 }
 
-string distro() {
+const string distro() {
     const int8_t api = android_get_device_api_level();
-    return "Android " + to_string(api) + " " + string(codenames[api - 1]);
+    char buffer[16];
+    auto ptr=to_chars(buffer, buffer+sizeof(buffer), api).ptr;
+    
+    string result="Android ";
+    result.append(buffer, ptr)
+            .append(" ")
+            .append(codenames[api-1]);
+
+    return result;
 }
 
-string android_cpu() {
-    char value[PROP_VALUE_MAX] = {};
-    uint8_t len = __system_property_get("ro.soc.model", value);
+const string android_cpu() {
+    char value[PROP_VALUE_MAX];
+    const uint8_t len = __system_property_get("ro.soc.model", value);
     return len>0 ? string(value, len) : "unknown";
 }

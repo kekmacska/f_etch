@@ -5,7 +5,7 @@
 
 using namespace std;
 
-pair<string, string> read_os_release() {
+const pair<string, string> read_os_release() {
     ifstream file("/etc/os-release");
     string line;
     string family = "Linux";
@@ -52,20 +52,20 @@ pair<string, string> read_os_release() {
     return {std::move(family), std::move(distro)};
 }
 
-const pair<string, string> distro_info() { // helper to only call reader function once
-    static pair<string, string> info=read_os_release();
+const pair<string, string>& distro_info() { // helper to only call reader function once
+    static const auto info=read_os_release();
     return info;
 }
 
-string distro_family() {
+const string& distro_family() {
     return distro_info().first;
 }
 
-string distro() {
+const string& distro() {
     return distro_info().second;
 }
 
-string linux_cpu() {
+const string linux_cpu() {
     ifstream cpuinfo("/proc/cpuinfo");
     string line;
     
