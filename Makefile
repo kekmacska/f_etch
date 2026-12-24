@@ -1,6 +1,7 @@
-# Compiler and Linker
+# Compiler, Linker and Strip
 CXX = clang++
 LD = lld
+STRIP = llvm-strip
 
 # Output binary
 TARGET = f_etch
@@ -8,32 +9,49 @@ TARGET = f_etch
 # Source files
 SRCS = fetch.cpp
 
-# Optimization & Architecture Flags
-OPT_FLAGS = -O3 -march=native -mtune=native
-ALIGN_FLAGS = -falign-functions=32 -falign-loops=32
-MATH_FLAGS = -fno-math-errno -fno-trapping-math
-SECURITY_FLAGS = -fno-semantic-interposition -fomit-frame-pointer -fno-plt
-STDLIB_FLAGS = -fstrict-aliasing -fno-rtti -fno-exceptions
-LINKER_OPT = -fmerge-all-constants -ffunction-sections -fdata-sections -fvisibility=hidden -fstrict-vtable-pointers
-DEBUG_STRIP = -fno-asynchronous-unwind-tables
+# C flags
+CFLAGS = -O3 -march=native -mtune=native \
+         -falign-functions=32 -falign-loops=32 \
+         -fno-math-errno -fno-trapping-math -ffast-math \
+         -fno-semantic-interposition \
+         -fomit-frame-pointer -fno-plt \
+         -pipe -flto -Wall -Wno-unused \
+         -fstrict-aliasing -fno-rtti -fno-exceptions \
+         -fmerge-all-constants -ffunction-sections \
+         -fdata-sections -fvisibility=hidden \
+         -ftrivial-auto-var-init=zero \
+         -fstack-protector-strong -fstack-clash-protection \
+         -fcf-protection \
+         -fstrict-flex-arrays=3 \
+         -Wp,-D_FORTIFY_SOURCE=3 \
+         -fstrict-vtable-pointers \
+         -fno-asynchronous-unwind-tables
 
-# Combined CXX Flags
-CXXFLAGS = $(OPT_FLAGS) $(ALIGN_FLAGS) $(MATH_FLAGS) $(SECURITY_FLAGS) \
-           -pipe -flto -Wall -Wno-unused -std=c++23 $(STDLIB_FLAGS) $(LINKER_OPT) $(DEBUG_STRIP)
+# C++ flags
+CXXFLAGS = $(CFLAGS) \
+           -std=c++23
 
-# Linker Flags
-LDFLAGS = -fuse-ld=$(LD) -Wl,--icf=safe -Wl,--gc-sections -Wl,-O3 -flto -fno-plt
+# Linker flags
+LDFLAGS = -fuse-ld=$(LD) \
+          -Wl,--icf=safe \
+          -Wl,--gc-sections \
+          -Wl,-O3 \
+          -Wl,-z,relro \
+          -Wl,-z,now \
+          -Wl,-z,noexecstack \
+          -Wl,-z,separate-code \
+          -flto -fno-plt
 
 # Default target
 all: $(TARGET)
 
 $(TARGET): $(SRCS)
-	$(CXX) $(CXXFLAGS) $(SRCS) -o $(TARGET) $(LDFLAGS)
-	@printf "\nBuilt $(TARGET)\n"
+	$(CXX) $(CXXFLAGS) $(SRCS) -o $@ $(LDFLAGS)
+	$(STRIP) --strip-unneeded $@
+	@printf "\nBuilt %s\n" "$@"
 
 # Clean target
 clean:
 	rm -f $(TARGET)
 
-# Phony targets
 .PHONY: all clean

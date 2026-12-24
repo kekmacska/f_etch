@@ -1,6 +1,7 @@
 #pragma once
 
 #include <charconv>
+#include <fstream>
 #include <string>
 #include <sys/system_properties.h>
 #include <android/api-level.h>
@@ -77,4 +78,10 @@ const string android_cpu() {
     char value[PROP_VALUE_MAX];
     const uint8_t len = __system_property_get("ro.soc.model", value);
     return len>0 ? string(value, len) : "unknown";
+}
+
+const string android_gpu() { // should work on Qualcomm idk others, can't test
+    ifstream file("/sys/class/kgsl/kgsl-3d0/gpu_model");
+    string line;
+    return (file&&getline(file,line))?line:"unknown";
 }

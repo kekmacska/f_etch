@@ -74,12 +74,25 @@ const string cpu() {
     return "unknown";
 }
 
+const string gpu() {
+    #ifdef __ANDROID__
+        return android_gpu();
+    #endif
+
+    #ifdef IS_NON_ANDROID_LINUX
+        return linux_gpu();
+    #endif
+    // else
+    return "unknown";
+}
+
 // customize these as you wish. empty string is terminal default, usually white
 #define DISTRO_FAMILY_COLOR "\x1b[38;2;0;215;255m"   // cyan
 #define DISTRO_COLOR        "\x1b[38;2;255;95;175m"  // pink
 #define CPU_COLOR           "\x1b[38;2;255;175;0m"   // amber
 #define KERNEL_COLOR        "\x1b[38;2;175;95;255m"  // purple
 #define UPTIME_COLOR        "\x1b[38;2;0;255;127m"  // Spring Green
+#define GPU_COLOR           "\x1b[38;2;80;145;255m"  // Electric Blue
 #define RESET "\x1b[0m"
 
 int main() {
@@ -93,23 +106,26 @@ int main() {
             << DISTRO_COLOR << distro() << RESET << "\n"
             << CPU_COLOR << cpu() << RESET << "\n"
             << KERNEL_COLOR << kernelver() << RESET << "\n"
-            << UPTIME_COLOR << uptime() << RESET << "\n";
+            << UPTIME_COLOR << uptime() << RESET << "\n"
+            << GPU_COLOR << gpu() << RESET << "\n";
     #endif
 
     #ifdef IS_NON_ANDROID_LINUX
         print(
-            "{}{}\n"
-            "{}{}{}\n"
-            "{}{}{}\n"
-            "{}{}{}\n"
-            "{}{}{}\n"
-            "{}{}{}\n",
+            "{}{}\n" // logo
+            "{}{}{}\n" // distro family
+            "{}{}{}\n" // distro
+            "{}{}{}\n" // cpu
+            "{}{}{}\n" // kernelver
+            "{}{}{}\n" // uptime
+            "{}{}{}\n", // gpu
             logo_for_distro(), RESET,
             DISTRO_FAMILY_COLOR, distro_family(), RESET,
             DISTRO_COLOR, distro(), RESET,
             CPU_COLOR, cpu(), RESET,
             KERNEL_COLOR, kernelver(), RESET,
-            UPTIME_COLOR, uptime(), RESET
+            UPTIME_COLOR, uptime(), RESET,
+            GPU_COLOR, gpu(), RESET
         );
     #endif
 

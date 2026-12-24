@@ -1,7 +1,10 @@
+#include <cstdlib>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <fstream>
 #include <cstring>
+#include <unistd.h>
 
 using namespace std;
 
@@ -87,5 +90,44 @@ const string linux_cpu() {
             }
         }
     }
+    return "unknown";
+}
+
+const string linux_gpu() {
+    for(const char* card : {"card1","card0"}) {
+        char path[256];
+
+        string link="/sys/class/drm/"+string(card)+"/device";
+        const ssize_t len=readlink(link.c_str(),path,sizeof(path)-1);
+
+        if(len<=0) { continue; }
+
+        path[len]='\0';
+        string bdf(path,len);
+
+        const string::size_type slash=bdf.rfind('/');
+        if(slash!=string::npos) {
+            bdf.erase(0,slash+1);
+        }
+
+        ifstream file("/run/udev/data/+pci:"+bdf);
+
+        if(!file) { continue; }
+
+        constexpr string_view prefix="E:ID_MODEL_FROM_DATABASE=";
+        string line;
+
+        while(getline(file,line)) {
+            if(!line.starts_with(prefix)) { continue; }
+
+            const auto open=line.rfind('[');
+            const auto close=line.rfind(']');
+
+            if(open!=string::npos && close>open) {
+                return line.substr(open+1,close-open-1);
+            }
+        }
+    }
+
     return "unknown";
 }
