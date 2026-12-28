@@ -2,7 +2,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include <linux/sysinfo.h>
 #include <string>
 #include <string_view>
 #include <sys/utsname.h>
@@ -10,18 +9,27 @@
 
 using namespace std;
 
-const string kernelver() {
+string kernelver() {
     struct utsname uname_data;
     if(uname(&uname_data)!=0)return "unknown"; // if it returns with non-zero, it couldn't get the kernel version
 
-    string result;
-    result.reserve(strlen(uname_data.release)+strlen(uname_data.machine)+strlen(uname_data.version)+2); //+2 for spaces
+    const string_view release(uname_data.release);
+    const string_view machine(uname_data.machine);
+    const string_view version(uname_data.version);
 
-    result.append(uname_data.release).append(" ").append(uname_data.machine).append(" ").append(uname_data.version);
+    string result;
+    result.reserve(release.size()+machine.size()+version.size()+2);
+
+    result.append(release);
+    result.push_back(' ');
+    result.append(machine);
+    result.push_back(' ');
+    result.append(version);
+
     return result;
 }
 
-const string uptime() {
+string uptime() {
     struct sysinfo sysinfo_data;
     if(sysinfo(&sysinfo_data)!=0)return "unknown";
     uint64_t uptimes = sysinfo_data.uptime;
@@ -35,7 +43,7 @@ const string uptime() {
     char buffer[24];
     const size_t sizeof_buffer=sizeof(buffer);
 
-    for(uint8_t i=0;i<4;++i) {
+    for(size_t i=0;i<4;++i) {
         if(uptimes<divs[i]){ continue; }
         uint64_t value=uptimes/divs[i];
         uptimes%=divs[i];
