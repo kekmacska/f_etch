@@ -118,8 +118,6 @@ string memusage(string_view percent_color={}, string_view restore_color={}) {
     string result;
     result.reserve(80+percent_color.size()+restore_color.size());
 
-    result.push_back(0x20);
-
     array<char,16> num_buf;
 
     // Used memory.

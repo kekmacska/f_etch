@@ -103,7 +103,7 @@ static const string ram() {
     #endif
 
     #ifdef IS_NON_ANDROID_LINUX
-        return linux_ram()+memusage(RAM_PERCENT_COLOR,RAM_COLOR);
+        return linux_ram()+' '+memusage(RAM_PERCENT_COLOR,RAM_COLOR);
     #endif
     //else
     return "unknown";
