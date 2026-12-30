@@ -55,6 +55,17 @@ const string_view logo_for_distro() {
     return linuxlogo_tux_official;
 #endif
 
+// customize these as you wish. empty string is terminal default, usually white
+#define DISTRO_FAMILY_COLOR "\x1b[38;2;0;215;255m"   // cyan
+#define DISTRO_COLOR        "\x1b[38;2;255;95;175m"  // pink
+#define CPU_COLOR           "\x1b[38;2;255;175;0m"   // amber
+#define KERNEL_COLOR        "\x1b[38;2;175;95;255m"  // purple
+#define UPTIME_COLOR        "\x1b[38;2;0;255;127m"  // Spring Green
+#define GPU_COLOR           "\x1b[38;2;80;145;255m"  // Electric Blue
+#define RAM_COLOR           "\x1b[38;2;0;175;160m"  // Teal
+#define RAM_PERCENT_COLOR   "\x1b[38;2;144;238;144m" // Light Green
+#define RESET "\x1b[0m"
+
 #ifdef __ANDROID__
     return androidlogo_dot;
 #endif
@@ -86,14 +97,17 @@ static const string gpu() {
     return "unknown";
 }
 
-// customize these as you wish. empty string is terminal default, usually white
-#define DISTRO_FAMILY_COLOR "\x1b[38;2;0;215;255m"   // cyan
-#define DISTRO_COLOR        "\x1b[38;2;255;95;175m"  // pink
-#define CPU_COLOR           "\x1b[38;2;255;175;0m"   // amber
-#define KERNEL_COLOR        "\x1b[38;2;175;95;255m"  // purple
-#define UPTIME_COLOR        "\x1b[38;2;0;255;127m"  // Spring Green
-#define GPU_COLOR           "\x1b[38;2;80;145;255m"  // Electric Blue
-#define RESET "\x1b[0m"
+static const string ram() {
+    #ifdef __ANDROID__
+        return memusage(RAM_PERCENT_COLOR, RAM_COLOR);
+    #endif
+
+    #ifdef IS_NON_ANDROID_LINUX
+        return linux_ram()+memusage(RAM_PERCENT_COLOR,RAM_COLOR);
+    #endif
+    //else
+    return "unknown";
+}
 
 int main() {
     #ifdef __ANDROID__
@@ -107,7 +121,8 @@ int main() {
             << CPU_COLOR << cpu() << RESET << "\n"
             << KERNEL_COLOR << kernelver() << RESET << "\n"
             << UPTIME_COLOR << uptime() << RESET << "\n"
-            << GPU_COLOR << gpu() << RESET << "\n";
+            << GPU_COLOR << gpu() << RESET << "\n"
+            << RAM_COLOR << ram() << RESET << "\n";
     #endif
 
     #ifdef IS_NON_ANDROID_LINUX
@@ -118,14 +133,16 @@ int main() {
             "{}{}{}\n" // cpu
             "{}{}{}\n" // kernelver
             "{}{}{}\n" // uptime
-            "{}{}{}\n", // gpu
+            "{}{}{}\n" // gpu
+            "{}{}{}\n", // ram
             logo_for_distro(), RESET,
             DISTRO_FAMILY_COLOR, distro_family(), RESET,
             DISTRO_COLOR, distro(), RESET,
             CPU_COLOR, cpu(), RESET,
             KERNEL_COLOR, kernelver(), RESET,
             UPTIME_COLOR, uptime(), RESET,
-            GPU_COLOR, gpu(), RESET
+            GPU_COLOR, gpu(), RESET,
+            RAM_COLOR, ram(), RESET
         );
     #endif
 
