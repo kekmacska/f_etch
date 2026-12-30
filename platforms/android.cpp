@@ -29,10 +29,10 @@ inline constexpr string_view codenames[] = {
   "M",                   "N",
   "NMr1",                "O",
   "OMr1",                "P",
-  "Q",                   "R",
-  "S",                   "Sv2",
-  "Tiramisu",            "UpsideDownCake",
-  "VanillaIceCream",     "Baklava",
+  "Quince Tart",         "Red Velvet Cake",
+  "Snow Cone",           "Snow Cone v2",
+  "Tiramisu",            "Upside-Down Cake",
+  "Vanilla Ice Cream",   "Baklava",
   "Cinnamon Bun"
 }; // from Android 1 to 17
 
