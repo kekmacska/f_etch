@@ -1,16 +1,20 @@
 #pragma once
 
+#include <cerrno>
 #include <charconv>
-#include <fstream>
+#include <cstddef>
+#include <fcntl.h>
 #include <string>
+#include <array>
 #include <sys/system_properties.h>
 #include <android/api-level.h>
 #include <cstdint>
 #include <string_view>
+#include <unistd.h>
 
 using namespace std;
 
-constexpr string_view codenames[] = {
+inline constexpr string_view codenames[] = {
   "Base",                "Base11",
   "Cupcake",             "Donut",
   "Eclair",              "Eclair01",
@@ -61,27 +65,45 @@ const string distro_family() {
     return "Android";
 }
 
-const string distro() {
-    const int8_t api = android_get_device_api_level();
-    char buffer[16];
-    auto ptr=to_chars(buffer, buffer+sizeof(buffer), api).ptr;
+string distro() {
+    const int api = android_get_device_api_level();
+    array<char,16> buf;
+    const auto ptr=
+        to_chars(buf.data(), buf.data()+buf.size(), api).ptr;
     
     string result="Android ";
-    result.append(buffer, ptr)
+    result.append(buf.data(), ptr)
             .append(" ")
             .append(codenames[api-1]);
 
     return result;
 }
 
-const string android_cpu() {
+string android_cpu() {
     char value[PROP_VALUE_MAX];
-    const uint8_t len = __system_property_get("ro.soc.model", value);
+    const int len = __system_property_get("ro.soc.model", value);
     return len>0 ? string(value, len) : "unknown";
 }
 
-const string android_gpu() { // should work on Qualcomm idk others, can't test
-    ifstream file("/sys/class/kgsl/kgsl-3d0/gpu_model");
-    string line;
-    return (file&&getline(file,line))?line:"unknown";
+string android_gpu() { // should work on Qualcomm idk others, can't test
+    constexpr char path[]="/sys/class/kgsl/kgsl-3d0/gpu_model";
+    
+    const int fd=open(path,O_RDONLY|O_CLOEXEC);
+    if(fd<0) { return "unknown"; }
+
+    array<char,128> buf;
+    ssize_t n;
+
+    do {
+        n=read(fd,buf.data(),buf.size());
+    } while(n<0&&errno==EINTR);
+
+    close(fd);
+    
+    if(n<=0) { return "unknown"; }
+
+    size_t len=static_cast<size_t>(n);
+    while(len&&(buf[len-1]=='\n'||buf[len-1]=='\r')) { --len; }
+
+    return len ? string(buf.data(),len) :  "unknown";
 }
