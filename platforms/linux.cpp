@@ -79,25 +79,22 @@ const string& distro() {
 string linux_cpu() {
     ifstream cpuinfo("/proc/cpuinfo");
     string line;
-    
+
     while (getline(cpuinfo, line)) {
-        // "model name\t: " is 13 chars. 
-        if (line.size() > 13 && memcmp(line.data(), "model name", 10) == 0) {
-            size_t colon_pos = 10;
-            while (colon_pos < line.size() && line[colon_pos] != ':') ++colon_pos;
-            
-            if (colon_pos < line.size()) {
-                size_t start = colon_pos + 1;
-                // Skip leading whitespace
-                while (start < line.size() && (line[start] == ' ' || line[start] == '\t')) ++start;
-                // Find end of string (trim trailing whitespace)
-                size_t end = line.size();
-                while (end > start && (line[end-1] == ' ' || line[end-1] == '\t' || line[end-1] == '\r')) --end;
-                
-                return line.substr(start, end - start);
-            }
-        }
+        if (line.compare(0,10,"model name")!=0) { continue; }
+
+        const size_t colon=line.find(':',10);
+        if (colon==string::npos) { continue; }
+
+        const size_t start=line.find_first_not_of(" \t",colon + 1);
+        if (start==string::npos) { continue; }
+
+        const size_t end=line.find_last_not_of(" \t\r");
+        if (end==string::npos||end<start) { continue; }
+
+        return line.substr(start,end-start+1);
     }
+
     return "unknown";
 }
 
